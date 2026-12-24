@@ -249,39 +249,35 @@ namespace Exiled.API.Features
         /// </summary>
         /// <param name="roomType">The <see cref="RoomType"/> to search for.</param>
         /// <returns>The <see cref="Room"/> with the given <see cref="RoomType"/> or <see langword="null"/> if not found.</returns>
-        public static Room Get(RoomType roomType) => Get(room => room.Type == roomType).FirstOrDefault();
+        public static Room? Get(RoomType roomType) => Get(room => room.Type == roomType).FirstOrDefault();
 
         /// <summary>
         /// Gets a <see cref="Room"/> from a given <see cref="Identifier"/>.
         /// </summary>
         /// <param name="roomIdentifier">The <see cref="Identifier"/> to search with.</param>
         /// <returns>The <see cref="Room"/> of the given identified, if any. Can be <see langword="null"/>.</returns>
-        public static Room Get(RoomIdentifier roomIdentifier) => roomIdentifier == null
-            ? null
-            : RoomIdentifierToRoom.TryGetValue(roomIdentifier, out Room room)
-                ? room
-                : null;
+        public static Room? Get(RoomIdentifier roomIdentifier) => RoomIdentifierToRoom.GetValueOrDefault(roomIdentifier);
 
         /// <summary>
         /// Gets a <see cref="Room"/> from a given <see cref="RoomIdentifier"/>.
         /// </summary>
         /// <param name="flickerableLightController">The <see cref="RoomLightController"/> to search with.</param>
         /// <returns>The <see cref="Room"/> of the given identified, if any. Can be <see langword="null"/>.</returns>
-        public static Room Get(RoomLightController flickerableLightController) => flickerableLightController.GetComponentInParent<Room>();
+        public static Room? Get(RoomLightController flickerableLightController) => flickerableLightController.GetComponentInParent<Room>();
 
         /// <summary>
         /// Gets a <see cref="Room"/> given the specified <see cref="Vector3"/>.
         /// </summary>
         /// <param name="position">The <see cref="Vector3"/> to search for.</param>
         /// <returns>The <see cref="Room"/> with the given <see cref="Vector3"/> or <see langword="null"/> if not found.</returns>
-        public static Room Get(Vector3 position) => position.TryGetRoom(out RoomIdentifier room) ? Get(room) : null;
+        public static Room? Get(Vector3 position) => position.TryGetRoom(out RoomIdentifier room) ? Get(room) : null;
 
         /// <summary>
         /// Gets a <see cref="Room"/> given the specified <see cref="RelativePosition"/>.
         /// </summary>
         /// <param name="position">The <see cref="RelativePosition"/> to search for.</param>
         /// <returns>The <see cref="Room"/> with the given <see cref="RelativePosition"/> or <see langword="null"/> if not found.</returns>
-        public static Room Get(RelativePosition position) => Get(position.Position);
+        public static Room? Get(RelativePosition position) => Get(position.Position);
 
         /// <summary>
         /// Gets a <see cref="IEnumerable{T}"/> of <see cref="Room"/> given the specified <see cref="ZoneType"/>.

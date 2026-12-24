@@ -209,7 +209,7 @@ namespace Exiled.API.Features.Lockers
         /// Adds an item to a randomly selected locker chamber.
         /// </summary>
         /// <param name="item">The <see cref="Pickup"/> to be added to the locker chamber.</param>
-        public void AddItem(Pickup item) => Chambers.Random().AddItem(item);
+        public void AddItem(Pickup item) => Chambers.Random()?.AddItem(item);
 
         /// <summary>
         /// Spawns an item of the specified <see cref="ItemType"/> to the locker by creating a new <see cref="Pickup"/>.

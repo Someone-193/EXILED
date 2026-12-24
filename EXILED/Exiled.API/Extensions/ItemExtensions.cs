@@ -123,7 +123,7 @@ namespace Exiled.API.Extensions
         public static ItemBase GetItemBase(this ItemType type)
         {
             if (!InventoryItemLoader.AvailableItems.TryGetValue(type, out ItemBase itemBase))
-                return null;
+                throw new ArgumentException();
 
             return itemBase;
         }

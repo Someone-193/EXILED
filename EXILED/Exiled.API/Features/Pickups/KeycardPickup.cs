@@ -32,7 +32,10 @@ namespace Exiled.API.Features.Pickups
         {
             Base = pickupBase;
             if (Base is null)
+            {
                 Log.Warn($"[KeycardPickup] Base is null: {GetType()}");
+                Base = null!;
+            }
         }
 
         /// <summary>

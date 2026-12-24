@@ -233,7 +233,7 @@ namespace Exiled.API.Extensions
         /// </summary>
         /// <param name="effect">The <see cref="EffectType"/>.</param>
         /// <returns>The <see cref="StatusEffectBase"/> of the <see cref="EffectType"/>.</returns>
-        public static StatusEffectBase GetEffectBase(this EffectType effect) => TryGetEffectBase(effect, out StatusEffectBase effectBase) ? effectBase : null;
+        public static StatusEffectBase GetEffectBase(this EffectType effect) => effect.TryGetEffectBase(out StatusEffectBase effectBase) ? effectBase : throw new ArgumentException($"EffectType '{effect}' not found!");
 
         /// <summary>
         /// Tries to get an instance of <see cref="StatusEffectBase"/> of the given <see cref="EffectType"/>.

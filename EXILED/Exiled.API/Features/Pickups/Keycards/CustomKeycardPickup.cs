@@ -144,7 +144,7 @@ namespace Exiled.API.Features.Pickups.Keycards
                 _ => throw new ArgumentOutOfRangeException(nameof(Type), Type.ToString()),
             };
 
-            ILabelKeycard label1 = this as ILabelKeycard;
+            ILabelKeycard? label1 = this as ILabelKeycard;
             foreach (ItemType type in toIterate)
             {
                 KeycardItem keycard = type.GetTemplate<KeycardItem>();

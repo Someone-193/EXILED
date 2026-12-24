@@ -8,6 +8,7 @@
 namespace Exiled.API.Features.Pickups
 {
     using System.Collections.Generic;
+    using System.Diagnostics.CodeAnalysis;
     using System.Linq;
 
     using Exiled.API.Extensions;
@@ -62,6 +63,7 @@ namespace Exiled.API.Features.Pickups
         /// </remarks>
         internal Pickup()
         {
+            Base = null!;
         }
 
         /// <summary>
@@ -129,7 +131,7 @@ namespace Exiled.API.Features.Pickups
         /// <summary>
         /// Gets the <see cref="UnityEngine.Rigidbody"/> of the Pickup.
         /// </summary>
-        public Rigidbody Rigidbody => PhysicsModule?.Rb;
+        public Rigidbody? Rigidbody => PhysicsModule?.Rb;
 
         /// <summary>
         /// Gets the current <see cref="Room"/> the Pickup is in.
@@ -139,7 +141,7 @@ namespace Exiled.API.Features.Pickups
         /// <summary>
         /// Gets the pickup's PhysicsModule.
         /// </summary>
-        public PickupStandardPhysics PhysicsModule => Base.PhysicsModule as PickupStandardPhysics;
+        public PickupStandardPhysics? PhysicsModule => Base.PhysicsModule as PickupStandardPhysics;
 
         /// <summary>
         /// Gets or sets the unique serial number for the item.
@@ -247,10 +249,10 @@ namespace Exiled.API.Features.Pickups
         /// Gets or sets the previous owner of this item.
         /// </summary>
         /// <seealso cref="CreateAndSpawn(ItemType, Vector3, Quaternion?, Player)"/>
-        public Player PreviousOwner
+        public Player? PreviousOwner
         {
             get => Player.Get(Base.PreviousOwner.Hub);
-            set => Base.PreviousOwner = value is null ? Server.Host.Footprint : value.Footprint;
+            set => Base.PreviousOwner = value?.Footprint ?? Server.Host.Footprint;
         }
 
         /// <summary>
@@ -310,7 +312,8 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="pickupBase">The <see cref="ItemPickupBase"/> to convert into a <see cref="Pickup"/>.</param>
         /// <returns>The <see cref="Pickup"/> wrapper for the given <see cref="ItemPickupBase"/>.</returns>
-        public static Pickup Get(ItemPickupBase pickupBase)
+        [return: NotNullIfNotNull(nameof(pickupBase))]
+        public static Pickup? Get(ItemPickupBase? pickupBase)
         {
             if (pickupBase == null)
                 return null;
@@ -366,7 +369,7 @@ namespace Exiled.API.Features.Pickups
         /// <param name="pickupBase">The <see cref="ItemPickupBase"/> to convert into an pickup.</param>
         /// <typeparam name="T">The specified <see cref="Pickup"/> type.</typeparam>
         /// <returns>The pickup wrapper for the given <see cref="ItemPickupBase"/>.</returns>
-        public static T Get<T>(ItemPickupBase pickupBase)
+        public static T? Get<T>(ItemPickupBase pickupBase)
             where T : Pickup => Get(pickupBase) as T;
 
         /// <summary>
@@ -374,21 +377,21 @@ namespace Exiled.API.Features.Pickups
         /// </summary>
         /// <param name="serial">The serial to look for.</param>
         /// <returns>The <see cref="Pickup"/> given the specified serial.</returns>
-        public static Pickup Get(ushort serial) => List.SingleOrDefault(x => x.Serial == serial);
+        public static Pickup? Get(ushort serial) => List.SingleOrDefault(x => x.Serial == serial);
 
         /// <summary>
         /// Gets the <see cref="Pickup"/> given a <see cref="UnityEngine.GameObject"/>.
         /// </summary>
         /// <param name="gameObject">The <see cref="UnityEngine.GameObject"/> to check.</param>
         /// <returns>The <see cref="Pickup"/> given the specified <see cref="UnityEngine.GameObject"/>.</returns>
-        public static Pickup Get(GameObject gameObject) => !gameObject ? null : Get(gameObject.GetComponentInParent<ItemPickupBase>(!gameObject.activeSelf));
+        public static Pickup? Get(GameObject gameObject) => gameObject ? Get(gameObject.GetComponentInParent<ItemPickupBase>(!gameObject.activeSelf)) : null;
 
         /// <summary>
         /// Gets an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances given an <see cref="IEnumerable{T}"/> of <see cref="ItemPickupBase"/>.
         /// </summary>
         /// <param name="pickups">An <see cref="IEnumerable{T}"/> of <see cref="ItemPickupBase"/> to convert into an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/>.</param>
         /// <returns>An <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances.</returns>
-        public static IEnumerable<Pickup> Get(IEnumerable<ItemPickupBase> pickups) => pickups.Select(Get);
+        public static IEnumerable<Pickup> Get(IEnumerable<ItemPickupBase> pickups) => pickups.Select(Get)!;
 
         /// <summary>
         /// Gets an <see cref="IEnumerable{T}"/> of <see cref="Pickup"/> containing all existing <see cref="ItemPickupBase"/> instances given an <see cref="ItemType"/>.
@@ -407,7 +410,7 @@ namespace Exiled.API.Features.Pickups
         {
             foreach (GameObject gameObject in gameObjects)
             {
-                Pickup pickup = Get(gameObject);
+                Pickup? pickup = Get(gameObject);
                 if (pickup is null)
                     continue;
 
@@ -464,7 +467,7 @@ namespace Exiled.API.Features.Pickups
         {
             foreach (GameObject gameObject in gameObjects)
             {
-                Pickup pickup = Get(gameObject);
+                Pickup? pickup = Get(gameObject);
                 if (pickup is null || !pickup.Cast(out T param))
                     continue;
 
@@ -488,8 +491,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.
@@ -555,8 +558,8 @@ namespace Exiled.API.Features.Pickups
         /// <br />- The Micro HID can be cast to <see cref="MicroHIDPickup"/>.
         /// <br />- SCP-244 A and B variants can be cast to <see cref="Scp244Pickup"/>.
         /// <br />- SCP-330 can be cast to <see cref="Scp330Pickup"/>.
-        /// <br />- SCP-018 can be cast to <see cref="Scp018Projectile"/>.
-        /// <br />- SCP-2176 can be cast to <see cref="Scp2176Projectile"/>.
+        /// <br />- SCP-018 can be cast to <see cref="Projectiles.Scp018Projectile"/>.
+        /// <br />- SCP-2176 can be cast to <see cref="Projectiles.Scp2176Projectile"/>.
         /// </para>
         /// <para>
         /// Items that are not listed above do not have a subclass, and can only use the base <see cref="Pickup"/> class.
@@ -566,7 +569,7 @@ namespace Exiled.API.Features.Pickups
         /// <typeparam name="T">The specified <see cref="Pickup"/> type.</typeparam>
         /// <returns>The created <see cref="Pickup"/>.</returns>
         /// <seealso cref="Projectile.Create(Enums.ProjectileType)"/>
-        public static T Create<T>(ItemType type)
+        public static T? Create<T>(ItemType type)
             where T : Pickup => Create(type) as T;
 
         /// <summary>
@@ -578,7 +581,7 @@ namespace Exiled.API.Features.Pickups
         /// <param name="previousOwner">An optional previous owner of the item.</param>
         /// <returns>The <see cref="Pickup"/>. See documentation of <see cref="Create(ItemType)"/> for more information on casting.</returns>
         /// <seealso cref="Projectile.CreateAndSpawn(Enums.ProjectileType, Vector3, Quaternion?, bool, Player)"/>
-        public static Pickup CreateAndSpawn(ItemType type, Vector3 position, Quaternion? rotation = null, Player previousOwner = null) => Create(type).Spawn(position, rotation, previousOwner);
+        public static Pickup CreateAndSpawn(ItemType type, Vector3 position, Quaternion? rotation = null, Player? previousOwner = null) => Create(type).Spawn(position, rotation, previousOwner);
 
         /// <summary>
         /// Creates and spawns a <see cref="Pickup"/>.
@@ -590,7 +593,7 @@ namespace Exiled.API.Features.Pickups
         /// <typeparam name="T">The specified <see cref="Pickup"/> type.</typeparam>
         /// <returns>The <see cref="Pickup"/>. See documentation of <see cref="Create(ItemType)"/> for more information on casting.</returns>
         /// <seealso cref="Projectile.CreateAndSpawn(Enums.ProjectileType, Vector3, Quaternion?, bool, Player)"/>
-        public static T CreateAndSpawn<T>(ItemType type, Vector3 position, Quaternion? rotation = null, Player previousOwner = null)
+        public static T? CreateAndSpawn<T>(ItemType type, Vector3 position, Quaternion? rotation = null, Player? previousOwner = null)
             where T : Pickup => CreateAndSpawn(type, position, rotation, previousOwner) as T;
 
         /// <summary>
@@ -634,7 +637,7 @@ namespace Exiled.API.Features.Pickups
         /// <param name="previousOwner">An optional previous owner of the item.</param>
         /// <returns>The spawned <see cref="Pickup"/>.</returns>
         /// <seealso cref="Projectile.Spawn(Vector3, Quaternion?, bool, Player)"/>
-        public Pickup Spawn(Vector3 position, Quaternion? rotation = null, Player previousOwner = null)
+        public Pickup Spawn(Vector3 position, Quaternion? rotation = null, Player? previousOwner = null)
         {
             Position = position;
             Rotation = rotation ?? Quaternion.identity;
