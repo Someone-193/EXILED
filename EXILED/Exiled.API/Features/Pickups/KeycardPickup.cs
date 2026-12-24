@@ -62,10 +62,8 @@ namespace Exiled.API.Features.Pickups
         internal override void ReadItemInfo(Item item)
         {
             base.ReadItemInfo(item);
-            if (item.Is(out Keycard keycarditem) && item is not CustomKeycardItem)
-            {
-                Permissions = keycarditem.Permissions;
-            }
+            if (item is Keycard keycardItem and not CustomKeycardItem)
+                Permissions = keycardItem.Permissions;
         }
 
         /// <inheritdoc/>
